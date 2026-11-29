@@ -49,3 +49,16 @@ Content-Type: application/json
 
 ### 12. Test event not found
 GET http://localhost:3000/api/events/evt-999
+### 13. Test session under the wrong event
+GET http://localhost:3000/api/events/evt-102/sessions/ses-201
+### 14. Test event with missing title
+POST http://localhost:3000/api/events
+Content-Type: application/json
+
+{
+  "description": "A beginner-friendly campus workshop.",
+  "location": "Engineering Block, Room 2",
+  "eventDate": "2026-12-04T09:00:00.000Z",
+  "category": "technology",
+  "isPublished": true
+}

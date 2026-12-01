@@ -215,3 +215,40 @@ The API should return `404 Not Found` because the requested event does not exist
 ## License
 
 This project was developed for educational purposes as part of the CodeOps Module 4 Day 56 practical exercise.
+## Day 61 – JWT Authentication
+
+### Features
+- User registration and password hashing using bcryptjs.
+- Login with email and password.
+- JWT access tokens (15-minute expiry).
+- JWT refresh tokens (7-day expiry).
+- Refresh token rotation and logout.
+- Global JWT authentication guard.
+- Public registration, login, and refresh endpoints.
+- DTO validation using ValidationPipe.
+- Swagger documentation with Bearer authentication.
+
+### Authentication Endpoints
+
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | /api/auth/register | Public |
+| POST | /api/auth/login | Public |
+| POST | /api/auth/refresh | Public |
+| GET | /api/auth/me | JWT required |
+| POST | /api/auth/logout | JWT required |
+
+### Swagger Documentation
+
+Open `http://localhost:3000/api/docs`.
+
+Use the Authorize button to enter a valid access token.
+
+### Environment Variables
+
+Configure `PORT`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` in your `.env` file. Use separate strong secrets and never commit `.env`.
+
+### Implementation Notes
+- Users are currently stored in memory and are lost when the server restarts.
+- Passwords and refresh tokens are hashed using bcryptjs.
+- Argon2 is specified in the assessment guide but could not be installed in the current Windows ARM64 environment. This remains outstanding.

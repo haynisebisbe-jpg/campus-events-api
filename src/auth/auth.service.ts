@@ -1,3 +1,4 @@
+
 import {
   ConflictException,
   Injectable,
@@ -5,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import * as argon2 from 'argon2';
+import * as bcrypt from 'bcryptjs';
 import { UsersService, User } from '../users/users.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -20,11 +21,13 @@ export class AuthService {
 
   async register(dto: RegisterDto) {
     const existingUser = await this.users.findByEmail(dto.email);
+
     if (existingUser) {
       throw new ConflictException('Email already registered');
     }
 
-    const passwordHash = await argon2.hash(dto.password);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
+
     const user = await this.users.create({
       email: dto.email,
       passwordHash,
@@ -39,8 +42,9 @@ export class AuthService {
 
   async login(dto: LoginDto) {
     const user = await this.users.findByEmail(dto.email);
+
     const passwordMatches = user
-      ? await argon2.verify(user.passwordHash, dto.password)
+      ? await bcrypt.compare(dto.password, user.passwordHash)
       : false;
 
     if (!user || !passwordMatches) {
@@ -61,11 +65,16 @@ export class AuthService {
       );
 
       const user = await this.users.findById(payload.sub);
+
       if (!user || !user.refreshHash) {
         throw new UnauthorizedException('Invalid refresh token');
       }
 
-      const matches = await argon2.verify(user.refreshHash, presentedToken);
+      const matches = await bcrypt.compare(
+        presentedToken,
+        user.refreshHash,
+      );
+
       if (!matches) {
         throw new UnauthorizedException('Invalid refresh token');
       }
@@ -78,6 +87,7 @@ export class AuthService {
 
   async logout(userId: number) {
     await this.users.setRefreshHash(userId, null);
+
     return { message: 'Logged out' };
   }
 
@@ -104,8 +114,13 @@ export class AuthService {
       ),
     ]);
 
-    await this.users.setRefreshHash(user.id, await argon2.hash(refreshToken));
+    const refreshHash = await bcrypt.hash(refreshToken, 12);
 
-    return { accessToken, refreshToken };
+    await this.users.setRefreshHash(user.id, refreshHash);
+
+    return {
+      accessToken,
+      refreshToken,
+    };
   }
 }

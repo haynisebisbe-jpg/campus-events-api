@@ -129,7 +129,12 @@ export class EventsService {
   create(dto: CreateEventDto): Event {
     const newEvent: Event = {
       id: `evt-${Date.now()}`,
-      ...dto,
+      title: dto.title,
+      description: dto.description,
+      location: dto.location,
+      eventDate: dto.eventDate,
+      category: dto.category,
+      isPublished: dto.isPublished,
     };
 
     events.push(newEvent);
